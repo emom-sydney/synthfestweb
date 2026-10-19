@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#3E254C">
+  <title>Synthfest Sydney — Coming Soon!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Darumadrop+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main id="slides" aria-label="Synthfest Sydney"></main>
+  <p class="navigation-hint" aria-hidden="true">↑ / ↓</p>
+
+  <script>
+    // Add one entry for each full-screen page. Copy can be customized per slide.
+    const slides = [
+      {
+        image: "./assets/img/R5B_8848.jpg",
+        imageAlt: "Synthesizers",
+        logo: "./assets/img/e_assn_t.png",
+        heading: "<b>proudly</b> presents.."
+      },
+      {
+        image: "./assets/img/DSCF3233.jpg",
+        imageAlt: "Synthfest Sydney Logo",
+        logo: "./assets/img/SYNTHBOX_WHITE.png",
+        heading: "SYNTHFEST SYDNEY <b>2026</b>"
+      },
+      {
+        image: "./assets/img/DSCF3412.jpg",
+        imageAlt: "Brand Logos",
+        logo: "./assets/img/logo_montage.png",
+        heading: "<b>…many more</b> tba"
+      },
+      {
+        image: "./assets/img/DSCF2776.jpg",
+        imageAlt: "Synthfest Sydney Logo",
+        logo: "./assets/img/SYNTHBOX_WHITE.png",
+        heading: "12/12/<b>26</b>"
+      }
+    ];
+
+    const slideContainer = document.getElementById("slides");
+    let activeIndex = 0;
+    let isAnimating = false;
+    let touchStartY = null;
+
+    slides.forEach((slide, index) => {
+      const section = document.createElement("section");
+      section.className = `slide${index === 0 ? " is-active" : ""}`;
+      section.setAttribute("aria-label", `Page ${index + 1} of ${slides.length}`);
+      section.setAttribute("aria-hidden", index === 0 ? "false" : "true");
+
+      const copy = document.createElement("div");
+      copy.className = "copy-panel animate__animated";
+
+      if (slide.logo) {
+        const logo = document.createElement("img");
+        logo.src = slide.logo;
+        logo.alt = slide.logoAlt || "Synthbox";
+        copy.appendChild(logo);
+      }
+
+      if (slide.heading) {
+        const heading = document.createElement("h1");
+        heading.innerHTML = slide.heading;
+        copy.appendChild(heading);
+      }
+
+      const photo = document.createElement("div");
+      photo.className = "slide-photo animate__animated";
+      photo.setAttribute("role", "img");
+      photo.setAttribute("aria-label", slide.imageAlt || "");
+      photo.style.backgroundImage = `url("${slide.image}")`;
+
+      section.append(copy, photo);
+      slideContainer.appendChild(section);
+    });
+
+    function goToSlide(nextIndex, direction) {
+      if (isAnimating || slides.length < 2) return;
+      const nextSlideIndex = (nextIndex + slides.length) % slides.length;
+      if (nextSlideIndex === activeIndex) return;
+
+      isAnimating = true;
+      const current = slideContainer.children[activeIndex];
+      const next = slideContainer.children[nextSlideIndex];
+      const copyEnterClass = direction > 0 ? "animate__slideInUp" : "animate__slideInDown";
+      const photoEnterClass = direction > 0 ? "animate__slideInDown" : "animate__slideInUp";
+      const copyLeaveClass = direction > 0 ? "animate__slideOutDown" : "animate__slideOutUp";
+      const photoLeaveClass = direction > 0 ? "animate__slideOutUp" : "animate__slideOutDown";
+      const currentCopy = current.querySelector(".copy-panel");
+      const currentPhoto = current.querySelector(".slide-photo");
+      const nextCopy = next.querySelector(".copy-panel");
+      const nextPhoto = next.querySelector(".slide-photo");
+
+      next.classList.add("is-active");
+      next.setAttribute("aria-hidden", "false");
+      currentCopy.classList.remove("animate__slideInUp", "animate__slideInDown");
+      currentPhoto.classList.remove("animate__slideInUp", "animate__slideInDown");
+      currentCopy.classList.add("animate__animated", copyLeaveClass);
+      currentPhoto.classList.add("animate__animated", photoLeaveClass);
+      nextCopy.classList.remove("animate__slideOutUp", "animate__slideOutDown");
+      nextPhoto.classList.remove("animate__slideOutUp", "animate__slideOutDown");
+      nextCopy.classList.add("animate__animated", copyEnterClass);
+      nextPhoto.classList.add("animate__animated", photoEnterClass);
+
+      window.setTimeout(() => {
+        current.classList.remove("is-active");
+        current.setAttribute("aria-hidden", "true");
+        currentCopy.classList.remove("animate__animated", copyLeaveClass);
+        currentPhoto.classList.remove("animate__animated", photoLeaveClass);
+        nextCopy.classList.remove("animate__animated", copyEnterClass);
+        nextPhoto.classList.remove("animate__animated", photoEnterClass);
+        activeIndex = nextSlideIndex;
+        isAnimating = false;
+      }, 750);
+    }
+
+    window.addEventListener("wheel", (event) => {
+      if (Math.abs(event.deltaY) < 18) return;
+      event.preventDefault();
+      goToSlide(activeIndex + Math.sign(event.deltaY), Math.sign(event.deltaY));
+    }, { passive: false });
+
+    window.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+      event.preventDefault();
+      const direction = event.key === "ArrowDown" ? 1 : -1;
+      goToSlide(activeIndex + direction, direction);
+    });
+
+    window.addEventListener("touchstart", (event) => {
+      touchStartY = event.changedTouches[0].clientY;
+    }, { passive: true });
+
+    window.addEventListener("touchend", (event) => {
+      if (touchStartY === null) return;
+      const deltaY = touchStartY - event.changedTouches[0].clientY;
+      touchStartY = null;
+      if (Math.abs(deltaY) < 40) return;
+      const direction = Math.sign(deltaY);
+      goToSlide(activeIndex + direction, direction);
+    }, { passive: true });
+  </script>
+</body>
+</html>
