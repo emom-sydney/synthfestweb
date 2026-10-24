@@ -1,6 +1,7 @@
 :root {
   --page-bg: #3E254C;
   --highlight-colour: #86FF7C;
+  --heading-size: clamp(2.5rem, 6vw, 5rem);
 }
 
 * { box-sizing: border-box; }
@@ -11,6 +12,7 @@ body {
   margin: 0;
   background: var(--page-bg);
   color: #FFFFFF;
+  font-family: "Darumadrop One", sans-serif;
 }
 
 main, .slide {
@@ -37,10 +39,11 @@ main, .slide {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: flex-start;
+  align-items: center;
   gap: clamp(1.5rem, 4vw, 3rem);
   padding: clamp(2rem, 7vw, 6rem);
   background: var(--page-bg);
+  text-align: center;
 }
 
 .copy-panel img {
@@ -52,13 +55,17 @@ main, .slide {
 h1 {
   margin: 0;
   font-family: "Darumadrop One", sans-serif;
-  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-size: var(--heading-size);
   font-weight: 400;
   line-height: 1;
   letter-spacing: 0.04em;
 }
 
-h1 b {
+.copy-panel p {
+  font-size: calc(var(--heading-size) / 2);
+}
+
+.copy-panel b {
   color: var(--highlight-colour);
   font-weight: 700;
 }
@@ -70,6 +77,39 @@ h1 b {
   background-size: cover;
   background-position: right center;
   background-repeat: no-repeat;
+}
+
+.slide-photo.has-content {
+  display: grid;
+  place-items: center;
+}
+
+.rhs-content {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.social-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.5rem, 4vw, 3rem);
+}
+
+.social-links a {
+  display: grid;
+  place-items: center;
+  width: clamp(3rem, 7vw, 5rem);
+  aspect-ratio: 1;
+}
+
+.social-links img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .navigation-hint {
@@ -85,10 +125,10 @@ h1 b {
 }
 
 @media (max-width: 700px) {
+  :root { --heading-size: clamp(1.8rem, 7vw, 3rem); }
   .slide { grid-template-columns: 1fr 1fr; }
   .copy-panel { padding: clamp(1rem, 5vw, 2rem); }
   .copy-panel img { width: 100%; }
-  h1 { font-size: clamp(1.8rem, 7vw, 3rem); }
   .navigation-hint { right: 0.75rem; bottom: 0.75rem; font-size: 0.7rem; }
 }
 

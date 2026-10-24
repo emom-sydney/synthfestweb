@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
   <link rel="stylesheet" href="./styles.css">
 </head>
+<title>Synthfest Sydney 2026</title>
 <body>
   <main id="slides" aria-label="Synthfest Sydney"></main>
   <p class="navigation-hint" aria-hidden="true">↑ / ↓</p>
@@ -22,25 +23,33 @@
         image: "./assets/img/R5B_8848.jpg",
         imageAlt: "Synthesizers",
         logo: "./assets/img/e_assn_t.png",
-        heading: "<b>proudly</b> presents.."
+        lhs_text_content: "<h1><b>proudly</b> presents..</h1>"
       },
       {
         image: "./assets/img/DSCF3233.jpg",
         imageAlt: "Synthfest Sydney Logo",
         logo: "./assets/img/SYNTHBOX_WHITE.png",
-        heading: "SYNTHFEST SYDNEY <b>2026</b>"
+        lhs_text_content: "<h1>SYNTHFEST SYDNEY <b>2026</b></h1>"
       },
       {
         image: "./assets/img/DSCF3412.jpg",
         imageAlt: "Brand Logos",
         logo: "./assets/img/logo_montage.png",
-        heading: "<b>…many more</b> tba"
+        lhs_text_content: "<h1><b>…many more</b> tba</h1>"
       },
       {
         image: "./assets/img/DSCF2776.jpg",
         imageAlt: "Synthfest Sydney Logo",
         logo: "./assets/img/SYNTHBOX_WHITE.png",
-        heading: "12/12/<b>26</b>"
+        lhs_text_content: "<h1>12/12/<b>26</b></h1><p>Mothership Studios<br />Marrickville <b>2204</b></p><p><a href=\"https://events.humanitix.com/synthfest-sydney\"><b>GET TICKETS</b></a></p>",
+        rhs_content: `<div class="social-links">
+          <a href="https://www.facebook.com/people/SynthfestSydney/61595501492144/" target="_blank" rel="noopener noreferrer" aria-label="Synthfest Sydney on Facebook">
+            <img src="./assets/logos/faceb.png" alt="Facebook">
+          </a>
+          <a href="https://www.instagram.com/synthfest.sydney" target="_blank" rel="noopener noreferrer" aria-label="Synthfest Sydney on Instagram">
+            <img src="./assets/logos/insta.png" alt="Instagram">
+          </a>
+        </div>`
       }
     ];
 
@@ -48,6 +57,7 @@
     let activeIndex = 0;
     let isAnimating = false;
     let touchStartY = null;
+    let autoAdvanceTimer;
 
     slides.forEach((slide, index) => {
       const section = document.createElement("section");
@@ -65,27 +75,35 @@
         copy.appendChild(logo);
       }
 
-      if (slide.heading) {
-        const heading = document.createElement("h1");
-        heading.innerHTML = slide.heading;
-        copy.appendChild(heading);
-      }
+      copy.insertAdjacentHTML("beforeend", slide.lhs_text_content ?? "");
 
       const photo = document.createElement("div");
       photo.className = "slide-photo animate__animated";
-      photo.setAttribute("role", "img");
-      photo.setAttribute("aria-label", slide.imageAlt || "");
       photo.style.backgroundImage = `url("${slide.image}")`;
+      if (slide.rhs_content) {
+        photo.classList.add("has-content");
+        const rhsContent = document.createElement("div");
+        rhsContent.className = "rhs-content";
+        rhsContent.innerHTML = slide.rhs_content;
+        photo.appendChild(rhsContent);
+      } else {
+        photo.setAttribute("role", "img");
+        photo.setAttribute("aria-label", slide.imageAlt || "");
+      }
 
       section.append(copy, photo);
       slideContainer.appendChild(section);
     });
 
-    function goToSlide(nextIndex, direction) {
+    function goToSlide(nextIndex, direction, automatic = false) {
       if (isAnimating || slides.length < 2) return;
-      const nextSlideIndex = (nextIndex + slides.length) % slides.length;
+      if (automatic && nextIndex >= slides.length) return;
+      const nextSlideIndex = automatic
+        ? nextIndex
+        : (nextIndex + slides.length) % slides.length;
       if (nextSlideIndex === activeIndex) return;
 
+      window.clearTimeout(autoAdvanceTimer);
       isAnimating = true;
       const current = slideContainer.children[activeIndex];
       const next = slideContainer.children[nextSlideIndex];
@@ -118,7 +136,16 @@
         nextPhoto.classList.remove("animate__animated", photoEnterClass);
         activeIndex = nextSlideIndex;
         isAnimating = false;
+        scheduleAutoAdvance();
       }, 750);
+    }
+
+    function scheduleAutoAdvance() {
+      window.clearTimeout(autoAdvanceTimer);
+      if (activeIndex >= slides.length - 1) return;
+      autoAdvanceTimer = window.setTimeout(() => {
+        goToSlide(activeIndex + 1, 1, true);
+      }, 8000);
     }
 
     window.addEventListener("wheel", (event) => {
@@ -146,6 +173,8 @@
       const direction = Math.sign(deltaY);
       goToSlide(activeIndex + direction, direction);
     }, { passive: true });
+
+    scheduleAutoAdvance();
   </script>
 </body>
 </html>
