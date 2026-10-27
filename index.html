@@ -4,177 +4,138 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#3E254C">
-  <title>Synthfest Sydney — Coming Soon!</title>
+  <title>Synthfest Sydney 2026</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Darumadrop+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
   <link rel="stylesheet" href="./styles.css">
 </head>
-<title>Synthfest Sydney 2026</title>
 <body>
-  <main id="slides" aria-label="Synthfest Sydney"></main>
-  <p class="navigation-hint" aria-hidden="true">↑ / ↓</p>
+  <main class="page">
+    <section class="left-panel" aria-label="Synthfest Sydney">
+      <h1>SYNTHFEST SYDNEY <b>2026</b></h1>
+      <img class="synthbox-logo" src="./assets/img/SYNTHBOX_WHITE.png" alt="Synthbox">
+      <h1><a class="ticket-link" href="https://events.humanitix.com/synthfest-sydney">GET TICKETS</a></h1>
+    </section>
+    <section class="right-panel" id="photo-slideshow" aria-label="Synthfest photos">
+      <nav class="social-links" aria-label="Synthfest Sydney social media">
+        <a href="https://instagram.com/emom.sydney" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+          <img src="./assets/logos/insta.png" alt="">
+        </a>
+        <a href="https://facebook.com/EMOMSydney" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+          <img src="./assets/logos/faceb.png" alt="">
+        </a>
+      </nav>
+    </section>
+  </main>
+
+  <div class="ticker ticker-top" aria-label="Synthfest logo ticker">
+    <div class="ticker-track" id="ticker-top-track"></div>
+  </div>
+  <div class="ticker ticker-bottom" aria-label="Synthfest logo ticker">
+    <div class="ticker-track" id="ticker-bottom-track"></div>
+  </div>
 
   <script>
-    // Add one entry for each full-screen page. Copy can be customized per slide.
-    const slides = [
-      {
-        image: "./assets/img/R5B_8848.jpg",
-        imageAlt: "Synthesizers",
-        logo: "./assets/img/e_assn_t.png",
-        lhs_text_content: "<h1><b>proudly</b> presents..</h1>"
-      },
-      {
-        image: "./assets/img/DSCF3233.jpg",
-        imageAlt: "Synthfest Sydney Logo",
-        logo: "./assets/img/SYNTHBOX_WHITE.png",
-        lhs_text_content: "<h1>SYNTHFEST SYDNEY <b>2026</b></h1>"
-      },
-      {
-        image: "./assets/img/DSCF3412.jpg",
-        imageAlt: "Brand Logos",
-        logo: "./assets/img/logo_montage.png",
-        lhs_text_content: "<h1><b>…many more</b> tba</h1>"
-      },
-      {
-        image: "./assets/img/DSCF2776.jpg",
-        imageAlt: "Synthfest Sydney Logo",
-        logo: "./assets/img/SYNTHBOX_WHITE.png",
-        lhs_text_content: "<h1>12/12/<b>26</b></h1><p>Mothership Studios<br />Marrickville <b>2204</b></p><p><a href=\"https://events.humanitix.com/synthfest-sydney\"><b>GET TICKETS</b></a></p>",
-        rhs_content: `<div class="social-links">
-          <a href="https://www.facebook.com/people/SynthfestSydney/61595501492144/" target="_blank" rel="noopener noreferrer" aria-label="Synthfest Sydney on Facebook">
-            <img src="./assets/logos/faceb.png" alt="Facebook">
-          </a>
-          <a href="https://www.instagram.com/synthfest.sydney" target="_blank" rel="noopener noreferrer" aria-label="Synthfest Sydney on Instagram">
-            <img src="./assets/logos/insta.png" alt="Instagram">
-          </a>
-        </div>`
-      }
+    const photos = [
+      { src: "./assets/img/R5B_8848.jpg", alt: "Synthesizers" },
+      { src: "./assets/img/DSCF3233.jpg", alt: "Synthfest Sydney" },
+      { src: "./assets/img/DSCF3412.jpg", alt: "More Synthesizers" },
+      { src: "./assets/img/DSCF2776.jpg", alt: "Live music performance" }
     ];
 
-    const slideContainer = document.getElementById("slides");
-    let activeIndex = 0;
-    let isAnimating = false;
-    let touchStartY = null;
-    let autoAdvanceTimer;
+    const logos = [
+      { src: "./assets/logos/akai.png", alt: "Akai" },
+      { src: "./assets/logos/arturia.png", alt: "Arturia" },
+      { src: "./assets/logos/at.png", alt: "Audio Technica" },
+      { src: "./assets/logos/efx.png", alt: "Echo Fix" },
+      { src: "./assets/logos/elektron.png", alt: "Elektron" },
+      { src: "./assets/logos/ericasynths.png", alt: "Erica Synths" },
+      { src: "./assets/logos/fairfield.png", alt: "Fairfield Circuitry" },
+      { src: "./assets/logos/focusrite.png", alt: "Focusrite" },
+      { src: "./assets/logos/forgetme.png", alt: "Forge TME" },
+      { src: "./assets/logos/franklin.png", alt: "Franklin Audio" },
+      { src: "./assets/logos/freshwater.png", alt: "Freshwater Instruments" },
+      { src: "./assets/logos/korg.png", alt: "Korg" },
+      { src: "./assets/logos/melbourne.png", alt: "Melbourne Instruments" },
+      { src: "./assets/logos/novation.png", alt: "Novation" },
+      { src: "./assets/logos/oberheim.png", alt: "Oberheim" },
+      { src: "./assets/logos/polyfx.png", alt: "Poly Effects" },
+      { src: "./assets/logos/roland.png", alt: "Roland" },
+      { src: "./assets/logos/sequential.png", alt: "Sequential" },
+    ];
 
-    slides.forEach((slide, index) => {
-      const section = document.createElement("section");
-      section.className = `slide${index === 0 ? " is-active" : ""}`;
-      section.setAttribute("aria-label", `Page ${index + 1} of ${slides.length}`);
-      section.setAttribute("aria-hidden", index === 0 ? "false" : "true");
+    // Each ticker's content is one HTML string, so text and logos can be mixed freely.
+    const topTickerContent = `
+      <span>PERFORMANCES, SYNTH TRADE SHOW, WORKSHOPS, FOOD TRUCK, 
+      INTERACTIVE EXPERIENCES, VISUAL ARTISTS, DOOR PRIZES!
+      SYNTHFEST SYDNEY <b>2026</b> · SATURDAY DECEMBER 12 · MOTHERSHIP STUDIOS & SLIPWAY, 22-24 SYDNEY STREET MARRICKVILLE</span>
+    `;
 
-      const copy = document.createElement("div");
-      copy.className = "copy-panel animate__animated";
+    const bottomTickerContent = `
+      <img src="${logos[0].src}" alt="${logos[0].alt}">
+      <img src="${logos[1].src}" alt="${logos[1].alt}">
+      <img src="${logos[2].src}" alt="${logos[2].alt}">
+      <img src="${logos[3].src}" alt="${logos[3].alt}">
+      <img src="${logos[4].src}" alt="${logos[4].alt}">
+      <img src="${logos[5].src}" alt="${logos[5].alt}">
+      <img src="${logos[6].src}" alt="${logos[6].alt}">
+      <img src="${logos[7].src}" alt="${logos[7].alt}">
+      <img src="${logos[8].src}" alt="${logos[8].alt}">
+      <img src="${logos[9].src}" alt="${logos[9].alt}">
+      <img src="${logos[10].src}" alt="${logos[10].alt}">
+      <img src="${logos[11].src}" alt="${logos[11].alt}">
+      <img src="${logos[12].src}" alt="${logos[12].alt}">
+      <img src="${logos[13].src}" alt="${logos[13].alt}">
+      <img src="${logos[14].src}" alt="${logos[14].alt}">                        
+      <img src="${logos[15].src}" alt="${logos[15].alt}">
+      <img src="${logos[16].src}" alt="${logos[16].alt}">
+      <img src="${logos[17].src}" alt="${logos[17].alt}">  
+    `;
 
-      if (slide.logo) {
-        const logo = document.createElement("img");
-        logo.src = slide.logo;
-        logo.alt = slide.logoAlt || "Synthbox";
-        copy.appendChild(logo);
-      }
+    const photoSlideshow = document.getElementById("photo-slideshow");
+    let activePhotoIndex = 0;
 
-      copy.insertAdjacentHTML("beforeend", slide.lhs_text_content ?? "");
-
-      const photo = document.createElement("div");
-      photo.className = "slide-photo animate__animated";
-      photo.style.backgroundImage = `url("${slide.image}")`;
-      if (slide.rhs_content) {
-        photo.classList.add("has-content");
-        const rhsContent = document.createElement("div");
-        rhsContent.className = "rhs-content";
-        rhsContent.innerHTML = slide.rhs_content;
-        photo.appendChild(rhsContent);
-      } else {
-        photo.setAttribute("role", "img");
-        photo.setAttribute("aria-label", slide.imageAlt || "");
-      }
-
-      section.append(copy, photo);
-      slideContainer.appendChild(section);
+    photos.forEach((photo, index) => {
+      const image = document.createElement("img");
+      image.className = `photo-slide${index === 0 ? " is-active" : ""}`;
+      image.src = photo.src;
+      image.alt = photo.alt;
+      image.setAttribute("aria-hidden", index === 0 ? "false" : "true");
+      photoSlideshow.appendChild(image);
     });
 
-    function goToSlide(nextIndex, direction, automatic = false) {
-      if (isAnimating || slides.length < 2) return;
-      if (automatic && nextIndex >= slides.length) return;
-      const nextSlideIndex = automatic
-        ? nextIndex
-        : (nextIndex + slides.length) % slides.length;
-      if (nextSlideIndex === activeIndex) return;
+    function fillTicker(trackId, content, direction) {
+      const track = document.getElementById(trackId);
+      track.classList.add(direction);
+      track.innerHTML = `
+        <div class="ticker-copy">${content}</div>
+        <div class="ticker-copy" aria-hidden="true">${content}</div>
+      `;
+    }
 
-      window.clearTimeout(autoAdvanceTimer);
-      isAnimating = true;
-      const current = slideContainer.children[activeIndex];
-      const next = slideContainer.children[nextSlideIndex];
-      const copyEnterClass = direction > 0 ? "animate__slideInUp" : "animate__slideInDown";
-      const photoEnterClass = direction > 0 ? "animate__slideInDown" : "animate__slideInUp";
-      const copyLeaveClass = direction > 0 ? "animate__slideOutDown" : "animate__slideOutUp";
-      const photoLeaveClass = direction > 0 ? "animate__slideOutUp" : "animate__slideOutDown";
-      const currentCopy = current.querySelector(".copy-panel");
-      const currentPhoto = current.querySelector(".slide-photo");
-      const nextCopy = next.querySelector(".copy-panel");
-      const nextPhoto = next.querySelector(".slide-photo");
+    fillTicker("ticker-top-track", topTickerContent, "ticker-right-to-left");
+    fillTicker("ticker-bottom-track", bottomTickerContent, "ticker-left-to-right");
 
+    const DISPLAY_DURATION = 10000;
+    const CROSSFADE_DURATION = 2500;
+
+    function showNextPhoto() {
+      const current = photoSlideshow.children[activePhotoIndex];
+      activePhotoIndex = (activePhotoIndex + 1) % photos.length;
+      const next = photoSlideshow.children[activePhotoIndex];
+
+      current.classList.remove("is-active");
+      current.setAttribute("aria-hidden", "true");
       next.classList.add("is-active");
       next.setAttribute("aria-hidden", "false");
-      currentCopy.classList.remove("animate__slideInUp", "animate__slideInDown");
-      currentPhoto.classList.remove("animate__slideInUp", "animate__slideInDown");
-      currentCopy.classList.add("animate__animated", copyLeaveClass);
-      currentPhoto.classList.add("animate__animated", photoLeaveClass);
-      nextCopy.classList.remove("animate__slideOutUp", "animate__slideOutDown");
-      nextPhoto.classList.remove("animate__slideOutUp", "animate__slideOutDown");
-      nextCopy.classList.add("animate__animated", copyEnterClass);
-      nextPhoto.classList.add("animate__animated", photoEnterClass);
 
       window.setTimeout(() => {
-        current.classList.remove("is-active");
-        current.setAttribute("aria-hidden", "true");
-        currentCopy.classList.remove("animate__animated", copyLeaveClass);
-        currentPhoto.classList.remove("animate__animated", photoLeaveClass);
-        nextCopy.classList.remove("animate__animated", copyEnterClass);
-        nextPhoto.classList.remove("animate__animated", photoEnterClass);
-        activeIndex = nextSlideIndex;
-        isAnimating = false;
-        scheduleAutoAdvance();
-      }, 750);
+        window.setTimeout(showNextPhoto, DISPLAY_DURATION);
+      }, CROSSFADE_DURATION);
     }
 
-    function scheduleAutoAdvance() {
-      window.clearTimeout(autoAdvanceTimer);
-      if (activeIndex >= slides.length - 1) return;
-      autoAdvanceTimer = window.setTimeout(() => {
-        goToSlide(activeIndex + 1, 1, true);
-      }, 8000);
-    }
-
-    window.addEventListener("wheel", (event) => {
-      if (Math.abs(event.deltaY) < 18) return;
-      event.preventDefault();
-      goToSlide(activeIndex + Math.sign(event.deltaY), Math.sign(event.deltaY));
-    }, { passive: false });
-
-    window.addEventListener("keydown", (event) => {
-      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-      event.preventDefault();
-      const direction = event.key === "ArrowDown" ? 1 : -1;
-      goToSlide(activeIndex + direction, direction);
-    });
-
-    window.addEventListener("touchstart", (event) => {
-      touchStartY = event.changedTouches[0].clientY;
-    }, { passive: true });
-
-    window.addEventListener("touchend", (event) => {
-      if (touchStartY === null) return;
-      const deltaY = touchStartY - event.changedTouches[0].clientY;
-      touchStartY = null;
-      if (Math.abs(deltaY) < 40) return;
-      const direction = Math.sign(deltaY);
-      goToSlide(activeIndex + direction, direction);
-    }, { passive: true });
-
-    scheduleAutoAdvance();
+    window.setTimeout(showNextPhoto, DISPLAY_DURATION);
   </script>
 </body>
 </html>
