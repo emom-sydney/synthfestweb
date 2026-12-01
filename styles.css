@@ -116,7 +116,7 @@ body {
   object-fit: cover;
   object-position: right center;
   opacity: 0;
-  transform: scale(1.13);
+  transform: scale(1);
   transition: opacity 2500ms ease-in-out;
   will-change: opacity, transform;
 }
@@ -124,6 +124,13 @@ body {
 .photo-slide.is-active {
   z-index: 1;
   opacity: 1;
+}
+
+.photo-slide.zoom-enabled {
+  transform: scale(1.13);
+}
+
+body.is-ready .photo-slide.zoom-enabled.is-active {
   animation: ken-burns 12.5s ease-out both;
 }
 
@@ -141,9 +148,12 @@ body {
   overflow: hidden;
   display: flex;
   align-items: center;
+  visibility: hidden;
   background: var(--ticker-bg);
   color: var(--ticker-text);
 }
+
+body.is-ready .ticker { visibility: visible; }
 
 .ticker-top {
   top: 0;
@@ -156,28 +166,46 @@ body {
 }
 
 .ticker-track {
-  display: flex;
-  width: max-content;
-  flex: 0 0 auto;
-  align-items: center;
-  animation-duration: 45s;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-  will-change: transform;
+  position: relative;
+  width: 100%;
+  height: 100%;
 }
 
-.ticker-left-to-right { animation-name: ticker-left-to-right; }
-.ticker-right-to-left { animation-name: ticker-right-to-left; }
-
 .ticker-copy {
+  position: absolute;
+  top: 0;
+  left: 0;
   display: flex;
-  flex: 0 0 auto;
+  width: max-content;
+  height: 100%;
   align-items: center;
   gap: clamp(2rem, 5vw, 5rem);
   padding: 0 clamp(2rem, 5vw, 5rem);
   white-space: nowrap;
   font-size: var(--ticker-height);
   line-height: 1;
+  animation-duration: 45s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-play-state: paused;
+}
+
+body.is-ready .ticker-copy { animation-play-state: running; }
+
+.ticker-left-to-right .ticker-copy:first-child {
+  animation-name: ticker-exit-to-right;
+}
+
+.ticker-left-to-right .ticker-copy:last-child {
+  animation-name: ticker-enter-from-left;
+}
+
+.ticker-right-to-left .ticker-copy:first-child {
+  animation-name: ticker-exit-to-left;
+}
+
+.ticker-right-to-left .ticker-copy:last-child {
+  animation-name: ticker-enter-from-right;
 }
 
 .ticker b {
@@ -193,24 +221,35 @@ body {
   filter: brightness(0) invert(1);
 }
 
-@keyframes ticker-left-to-right {
-  from { transform: translateX(-50%); }
+@keyframes ticker-enter-from-left {
+  from { transform: translateX(-100%); }
   to { transform: translateX(0); }
 }
 
-@keyframes ticker-right-to-left {
+@keyframes ticker-exit-to-right {
   from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  to { transform: translateX(100%); }
+}
+
+@keyframes ticker-exit-to-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+
+@keyframes ticker-enter-from-right {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .photo-slide,
   .photo-slide.is-active,
-  .ticker-track {
+  .ticker-copy {
     animation: none;
     transition: none;
   }
 
+  .photo-slide.zoom-enabled { transform: scale(1); }
   .photo-slide:not(.is-active) { visibility: hidden; }
-  .ticker-track { transform: none; }
+  .ticker-copy:last-child { display: none; }
 }
